@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "KUBIK THE ULTIMATE PUZZLE PRACTICE AND SOLVER",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "KUBIK",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "3D twisty puzzle practice arena and solver"
+}
