@@ -1,0 +1,247 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShortId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['cube', 'pyraminx', 'megaminx', 'custom'];
+    }
+
+    function isValidPerspective(p) {
+      return p in ['self', 'opposite', 'right', 'left'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'totalSamples', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'totalSamples', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.totalSamples is int && data.totalSamples >= 0 && data.totalSamples <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPuzzleStructure(data, userId, puzzleId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'category', 'faces', 'pieceCount',
+          'turningAxes', 'visualSignature', 'recognizedCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'category', 'faces', 'pieceCount',
+          'turningAxes', 'visualSignature', 'recognizedCount', 'createdAt', 'updatedAt'
+        ])
+        && data.id == puzzleId
+        && isValidShortId(data.id)
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && isValidCategory(data.category)
+        && data.faces is int && data.faces >= 4 && data.faces <= 32
+        && data.pieceCount is int && data.pieceCount >= 4 && data.pieceCount <= 250
+        && data.turningAxes is string && data.turningAxes.size() >= 1 && data.turningAxes.size() <= 200
+        && data.visualSignature is string && data.visualSignature.size() >= 1 && data.visualSignature.size() <= 500
+        && data.recognizedCount is int && data.recognizedCount >= 0 && data.recognizedCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPerspectiveProfile(data, userId, perspectiveId) {
+      return data.keys().hasAll([
+          'perspectiveId', 'ownerId', 'dominantGrip', 'triggerFingerNotes',
+          'rotationStepDeg', 'sampleCount', 'accuracyScore', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'perspectiveId', 'ownerId', 'dominantGrip', 'triggerFingerNotes',
+          'rotationStepDeg', 'sampleCount', 'accuracyScore', 'updatedAt'
+        ])
+        && data.perspectiveId == perspectiveId
+        && isValidPerspective(data.perspectiveId)
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.dominantGrip is string && data.dominantGrip.size() >= 1 && data.dominantGrip.size() <= 120
+        && data.triggerFingerNotes is string && data.triggerFingerNotes.size() >= 1 && data.triggerFingerNotes.size() <= 600
+        && (data.rotationStepDeg is int || data.rotationStepDeg is float)
+        && data.rotationStepDeg >= 0 && data.rotationStepDeg <= 360
+        && data.sampleCount is int && data.sampleCount >= 0 && data.sampleCount <= 1000000
+        && (data.accuracyScore is int || data.accuracyScore is float)
+        && data.accuracyScore >= 0 && data.accuracyScore <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMoveTrainingSample(data, userId, sampleId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'puzzleCategory', 'perspectiveId', 'mode',
+          'predictedMove', 'confirmedMove', 'wasCorrect', 'rotationAxis',
+          'rotationDegrees', 'gripSummary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'puzzleCategory', 'perspectiveId', 'mode',
+          'predictedMove', 'confirmedMove', 'wasCorrect', 'rotationAxis',
+          'rotationDegrees', 'gripSummary', 'createdAt'
+        ])
+        && data.id == sampleId
+        && isValidShortId(data.id)
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isValidCategory(data.puzzleCategory)
+        && isValidPerspective(data.perspectiveId)
+        && data.mode in ['puzzle_in_hand', 'free_hand']
+        && data.predictedMove is string && data.predictedMove.size() >= 1 && data.predictedMove.size() <= 40
+        && data.confirmedMove is string && data.confirmedMove.size() >= 1 && data.confirmedMove.size() <= 40
+        && data.wasCorrect is bool
+        && data.rotationAxis in ['none', 'x', 'y', 'z']
+        && (data.rotationDegrees is int || data.rotationDegrees is float)
+        && data.rotationDegrees >= -360 && data.rotationDegrees <= 360
+        && data.gripSummary is string && data.gripSummary.size() >= 1 && data.gripSummary.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTrainingNote(data, userId, noteId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'content', 'puzzleCategory', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'content', 'puzzleCategory', 'createdAt', 'updatedAt'])
+        && data.id == noteId
+        && isValidShortId(data.id)
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
+        && isValidCategory(data.puzzleCategory)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // User profile document
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'totalSamples', 'updatedAt']);
+      allow delete: if false;
+
+      // Learned puzzles subcollection
+      match /puzzles/{puzzleId} {
+        allow get: if isValidId(userId) && isValidShortId(puzzleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidShortId(puzzleId)
+          && isOwner(userId)
+          && isValidPuzzleStructure(incoming(), userId, puzzleId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidShortId(puzzleId)
+          && isOwner(userId)
+          && isValidPuzzleStructure(incoming(), userId, puzzleId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'turningAxes', 'visualSignature', 'recognizedCount', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidShortId(puzzleId) && isOwner(userId);
+      }
+
+      // 4-Perspective motion profiles subcollection
+      match /perspectives/{perspectiveId} {
+        allow get: if isValidId(userId) && isValidPerspective(perspectiveId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidPerspective(perspectiveId)
+          && isOwner(userId)
+          && isValidPerspectiveProfile(incoming(), userId, perspectiveId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidPerspective(perspectiveId)
+          && isOwner(userId)
+          && isValidPerspectiveProfile(incoming(), userId, perspectiveId)
+          && incoming().perspectiveId == existing().perspectiveId
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'dominantGrip', 'triggerFingerNotes', 'rotationStepDeg',
+            'sampleCount', 'accuracyScore', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // Move training samples subcollection (immutable logs)
+      match /trainingSamples/{sampleId} {
+        allow get: if isValidId(userId) && isValidShortId(sampleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidShortId(sampleId)
+          && isOwner(userId)
+          && isValidMoveTrainingSample(incoming(), userId, sampleId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidShortId(sampleId) && isOwner(userId);
+      }
+
+      // Training notes subcollection
+      match /notes/{noteId} {
+        allow get: if isValidId(userId) && isValidShortId(noteId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidShortId(noteId)
+          && isOwner(userId)
+          && isValidTrainingNote(incoming(), userId, noteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidShortId(noteId)
+          && isOwner(userId)
+          && isValidTrainingNote(incoming(), userId, noteId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'content', 'puzzleCategory', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidShortId(noteId) && isOwner(userId);
+      }
+    }
+  }
+}

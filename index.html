@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>KUBIK — The Ultimate Puzzle Practice and Solver</title>
+    <meta name="description" content="Realistic sci-fi 3D twisty puzzle practice arena and AI solver for 2x2–10x10 Cubes, Pyraminx, Megaminx, Skewb, and Axis Cubes." />
+    <meta property="og:title" content="KUBIK — The Ultimate Puzzle Practice and Solver" />
+    <meta property="og:description" content="Realistic sci-fi 3D twisty puzzle practice arena and AI solver for 2x2–10x10 Cubes, Pyraminx, Megaminx, Skewb, and Axis Cubes." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Oxanium:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- PWA Settings -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#060913" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KUBIK" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </head>
+  <body data-state="onboarding" class="bg-[#060913] text-slate-100 antialiased overflow-hidden select-none">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

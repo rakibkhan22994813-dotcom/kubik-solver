@@ -1,0 +1,11 @@
+{
+  "name": "KUBIK EXP",
+  "description": "KUBIK EXP: 3D puzzle simulator with physical puzzle camera scanning, AI coaching, and advanced puzzle practice tools.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

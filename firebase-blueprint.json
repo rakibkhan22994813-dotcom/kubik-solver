@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing puzzle learning summary stats.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "totalSamples": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "totalSamples", "createdAt", "updatedAt"]
+    },
+    "PuzzleStructure": {
+      "title": "PuzzleStructure",
+      "description": "Memorized or built-in puzzle geometry and recognition signature.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cube", "pyraminx", "megaminx", "custom"]
+        },
+        "faces": {
+          "type": "integer"
+        },
+        "pieceCount": {
+          "type": "integer"
+        },
+        "turningAxes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "visualSignature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "recognizedCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "category",
+        "faces",
+        "pieceCount",
+        "turningAxes",
+        "visualSignature",
+        "recognizedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PerspectiveProfile": {
+      "title": "PerspectiveProfile",
+      "description": "Calibrated hand/finger and whole-puzzle rotation model for one spatial viewpoint.",
+      "type": "object",
+      "properties": {
+        "perspectiveId": {
+          "type": "string",
+          "enum": ["self", "opposite", "right", "left"]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dominantGrip": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "triggerFingerNotes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "rotationStepDeg": {
+          "type": "number"
+        },
+        "sampleCount": {
+          "type": "integer"
+        },
+        "accuracyScore": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "perspectiveId",
+        "ownerId",
+        "dominantGrip",
+        "triggerFingerNotes",
+        "rotationStepDeg",
+        "sampleCount",
+        "accuracyScore",
+        "updatedAt"
+      ]
+    },
+    "MoveTrainingSample": {
+      "title": "MoveTrainingSample",
+      "description": "Single recorded hand/finger move or free-hand air turn training observation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "puzzleCategory": {
+          "type": "string",
+          "enum": ["cube", "pyraminx", "megaminx", "custom"]
+        },
+        "perspectiveId": {
+          "type": "string",
+          "enum": ["self", "opposite", "right", "left"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["puzzle_in_hand", "free_hand"]
+        },
+        "predictedMove": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "confirmedMove": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "wasCorrect": {
+          "type": "boolean"
+        },
+        "rotationAxis": {
+          "type": "string",
+          "enum": ["none", "x", "y", "z"]
+        },
+        "rotationDegrees": {
+          "type": "number"
+        },
+        "gripSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "puzzleCategory",
+        "perspectiveId",
+        "mode",
+        "predictedMove",
+        "confirmedMove",
+        "wasCorrect",
+        "rotationAxis",
+        "rotationDegrees",
+        "gripSummary",
+        "createdAt"
+      ]
+    },
+    "TrainingNote": {
+      "title": "TrainingNote",
+      "description": "User-authored training note or fingertrick checklist.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "puzzleCategory": {
+          "type": "string",
+          "enum": ["cube", "pyraminx", "megaminx", "custom"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "content",
+        "puzzleCategory",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-private profile summary for a signed-in solver."
+    },
+    "/users/{userId}/puzzles/{puzzleId}": {
+      "schema": { "$ref": "#/entities/PuzzleStructure" },
+      "description": "Learned puzzle geometry and recognition profiles owned by the user."
+    },
+    "/users/{userId}/perspectives/{perspectiveId}": {
+      "schema": { "$ref": "#/entities/PerspectiveProfile" },
+      "description": "Per-viewpoint hand/finger grip and rotation calibration data."
+    },
+    "/users/{userId}/trainingSamples/{sampleId}": {
+      "schema": { "$ref": "#/entities/MoveTrainingSample" },
+      "description": "Recorded move Q&A training samples across puzzle-in-hand and free-hand modes."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/TrainingNote" },
+      "description": "Training notes and fingertrick checklists saved by the user."
+    }
+  }
+}
